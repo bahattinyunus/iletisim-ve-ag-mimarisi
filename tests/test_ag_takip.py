@@ -13,10 +13,12 @@ from tools.ag_takip import (
     kayitlari_oku,
     kayitlari_yaz,
     kisi_ekle,
+    kopru_adaylari_bul,
     main,
     ozet_olustur,
     rapor_olustur,
     temas_guncelle,
+    uyuyan_baglari_bul,
 )
 
 
@@ -136,6 +138,82 @@ class AgTakipTestleri(unittest.TestCase):
             kod_ozet = main(["ozet", "--dosya", str(self.csv_yolu), "--bugun", "2026-12-03"])
         self.assertEqual(kod_ozet, 0)
         self.assertIn("Toplam Düğüm: 3", ozet_out.getvalue())
+
+    def test_uyuyan_baglari_bul(self) -> None:
+        eski = KisiKaydi(
+            isim="Ayşe Bilgin",
+            kurum_rol="Kuzey Robotik - Lider",
+            katman="B",
+            tanisma_baglami="Zirve",
+            son_temas=date(2026, 5, 1),
+            takip_24s_yapildi=True,
+            ilgi_ve_darbogaz="Edge rust optimizasyon",
+            sonraki_deger_adimi="Benchmark gönder",
+        )
+        sonuclar = uyuyan_baglari_bul([*self.ornek_kayitlar, eski], date(2026, 12, 4), esik_gun=120)
+        self.assertEqual([k.isim for k, _ in sonuclar], ["Ayşe Bilgin"])
+        self.assertGreater(sonuclar[0][1], 200)
+
+    def test_kopru_adaylari_bul(self) -> None:
+        k1 = KisiKaydi(
+            isim="Ali Can",
+            kurum_rol="Alfa Lab - Araştırmacı",
+            katman="B",
+            tanisma_baglami="Meetup",
+            son_temas=date(2026, 11, 1),
+            takip_24s_yapildi=True,
+            ilgi_ve_darbogaz="Dağıtık tracing ve benchmark",
+            sonraki_deger_adimi="Not paylaş",
+        )
+        k2 = KisiKaydi(
+            isim="Buse Ak",
+            kurum_rol="Beta Cloud - Mimar",
+            katman="A",
+            tanisma_baglami="Zirve",
+            son_temas=date(2026, 11, 15),
+            takip_24s_yapildi=True,
+            ilgi_ve_darbogaz="Benchmark gecikme ölçümü",
+            sonraki_deger_adimi="Test sonucu gönder",
+        )
+        k3 = KisiKaydi(
+            isim="Cem Öz",
+            kurum_rol="Gama Sanat - Tasarımcı",
+            katman="C",
+            tanisma_baglami="Sergi",
+            son_temas=date(2026, 11, 10),
+            takip_24s_yapildi=True,
+            ilgi_ve_darbogaz="Tipografi ve baskı",
+            sonraki_deger_adimi="Katalog paylaş",
+        )
+        oneriler = kopru_adaylari_bul([k1, k2, k3], min_ortak=1)
+        self.assertEqual(len(oneriler), 1)
+        self.assertEqual((oneriler[0][0].isim, oneriler[0][1].isim), ("Ali Can", "Buse Ak"))
+        self.assertIn("benchmark", oneriler[0][2])
+
+    def test_cli_canlandir_ve_kopru(self) -> None:
+        eski_ekle = KisiKaydi(
+            isim="Ayşe Bilgin",
+            kurum_rol="Kuzey Robotik - Lider",
+            katman="B",
+            tanisma_baglami="Zirve",
+            son_temas=date(2026, 5, 1),
+            takip_24s_yapildi=True,
+            ilgi_ve_darbogaz="Eval ve gecikme",
+            sonraki_deger_adimi="Benchmark paylaş",
+        )
+        kisi_ekle(self.csv_yolu, eski_ekle)
+
+        canlandir_out = io.StringIO()
+        with contextlib.redirect_stdout(canlandir_out):
+            kod_c = main(["canlandir", "--dosya", str(self.csv_yolu), "--bugun", "2026-12-04", "--esik-gun", "120"])
+        self.assertEqual(kod_c, 0)
+        self.assertIn("Ayşe Bilgin", canlandir_out.getvalue())
+
+        kopru_out = io.StringIO()
+        with contextlib.redirect_stdout(kopru_out):
+            kod_k = main(["kopru", "--dosya", str(self.csv_yolu), "--min-ortak", "1"])
+        self.assertEqual(kod_k, 0)
+        self.assertIn("Ece Demir", kopru_out.getvalue())
 
 
 if __name__ == "__main__":

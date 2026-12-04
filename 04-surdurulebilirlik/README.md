@@ -13,6 +13,7 @@
 | [24-saat-takip-protokolu.md](./24-saat-takip-protokolu.md) | Tanışma sonrası ilk 24 saat, 7. gün, 30. gün ve 90. gün temas kurgusu | Yeni biriyle tanıştıktan hemen sonra ve periyodik kontrollerde |
 | [kisisel-crm-sablonu.md](./kisisel-crm-sablonu.md) | Kişisel ilişki veritabanı yapısı, katmanlama (Tier A/B/C) ve not disiplini | Kendi ağ takip sistemini kurarken |
 | [kopru-kurma-sablonlari.md](./kopru-kurma-sablonlari.md) | Double Opt-In onay, tanıştırma e-postası ve teşekkür döngüsü şablonları | İki kişiyi birbirine bağlarken (Super-Connector hamlesi) |
+| [yillik-ag-denetimi-ve-bakimi.md](./yillik-ag-denetimi-ve-bakimi.md) | Çeyreklik ağ denetimi, katman kalibrasyonu ve uyuyan bağları canlandırma | 120+ gün temas edilmemiş düğümleri tararken ve yıl sonu bakımında |
 | [ornek-ag.csv](./ornek-ag.csv) | `tools/ag_takip.py` CLI aracıyla doğrudan çalışan örnek CRM veri dosyası | Sistemi hemen test etmek ve şablon olarak kopyalamak için |
 
 ---

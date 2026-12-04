@@ -10,10 +10,57 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
+
+TURKCE_DURAK_KELIMELER: set[str] = {
+    "alan",
+    "alanında",
+    "analizi",
+    "araştırmacısı",
+    "bildirimlerini",
+    "bölüm",
+    "bu",
+    "daha",
+    "engineer",
+    "filo",
+    "geri",
+    "gönder",
+    "hakkında",
+    "için",
+    "içinde",
+    "ilet",
+    "ilgili",
+    "kısa",
+    "konuşmacı",
+    "kurucu",
+    "lideri",
+    "linkini",
+    "mühendisi",
+    "notunu",
+    "olur",
+    "ortak",
+    "öner",
+    "örnek",
+    "özetini",
+    "paylaş",
+    "pilot",
+    "pilotu",
+    "repo",
+    "reposunu",
+    "saha",
+    "sistem",
+    "sohbet",
+    "sonra",
+    "staff",
+    "taraf",
+    "veya",
+    "yazısını",
+    "yeni",
+}
 
 KATMAN_GUNLERI: dict[str, int] = {
     "A": 30,
@@ -302,6 +349,110 @@ def ozet_olustur(kayitlar: list[KisiKaydi], referans_gun: date) -> str:
     return "\n".join(satirlar)
 
 
+def uyuyan_baglari_bul(
+    kayitlar: list[KisiKaydi],
+    referans_gun: date,
+    esik_gun: int = 120,
+) -> list[tuple[KisiKaydi, int]]:
+    """Uzun süredir temas edilmeyen uyuyan bağları (Dormant Ties) gün sayısına göre azalan sıralar."""
+    sonuclar: list[tuple[KisiKaydi, int]] = []
+    for kayit in kayitlar:
+        gecen_gun = (referans_gun - kayit.son_temas).days
+        if gecen_gun >= esik_gun:
+            sonuclar.append((kayit, gecen_gun))
+    sonuclar.sort(key=lambda item: (-item[1], item[0].isim))
+    return sonuclar
+
+
+def uyuyan_baglar_bicimle(
+    sonuclar: list[tuple[KisiKaydi, int]],
+    referans_gun: date,
+    esik_gun: int,
+) -> str:
+    """Uyuyan bağlar listesini yeniden canlandırma önerisiyle metne dönüştürür."""
+    satirlar = [
+        f"=== Uyuyan Bağları Canlandırma Adayları ({referans_gun.isoformat()}, eşik >= {esik_gun} gün) ===",
+        f"Tespit edilen düğüm: {len(sonuclar)}",
+        "",
+    ]
+    if not sonuclar:
+        satirlar.append(f"{esik_gun} gün ve üzeri temas edilmemiş uyuyan bağ bulunmuyor.")
+        return "\n".join(satirlar)
+
+    for kayit, gecen_gun in sonuclar:
+        satirlar.append(
+            f"- {kayit.isim} ({gecen_gun} gün önce | Son temas: {kayit.son_temas.isoformat()}) — {kayit.kurum_rol}"
+        )
+        if kayit.ilgi_ve_darbogaz:
+            satirlar.append(f"  Hatırlatıcı Bağlam: {kayit.ilgi_ve_darbogaz}")
+        if kayit.sonraki_deger_adimi:
+            satirlar.append(f"  Baskısız Değer Pingi: {kayit.sonraki_deger_adimi}")
+        satirlar.append("")
+
+    return "\n".join(satirlar).rstrip()
+
+
+def _kurum_adi(kayit: KisiKaydi) -> str:
+    return kayit.kurum_rol.split(" - ", 1)[0].strip().casefold()
+
+
+def _anahtar_kelimeler(kayit: KisiKaydi) -> set[str]:
+    ham_metin = " ".join(
+        [
+            kayit.kurum_rol,
+            kayit.ilgi_ve_darbogaz,
+            kayit.sonraki_deger_adimi,
+        ]
+    ).casefold()
+    kelimeler = re.findall(r"[a-zçğıöşü0-9]+", ham_metin)
+    return {
+        kelime
+        for kelime in kelimeler
+        if len(kelime) >= 4 and kelime not in TURKCE_DURAK_KELIMELER
+    }
+
+
+def kopru_adaylari_bul(
+    kayitlar: list[KisiKaydi],
+    min_ortak: int = 1,
+) -> list[tuple[KisiKaydi, KisiKaydi, list[str]]]:
+    """Ortak ilgi/darboğaz anahtar kelimelerini paylaşan farklı kurumlardaki çiftleri önerir."""
+    kelime_haritasi = [_anahtar_kelimeler(k) for k in kayitlar]
+    oneriler: list[tuple[KisiKaydi, KisiKaydi, list[str]]] = []
+
+    for i in range(len(kayitlar)):
+        for j in range(i + 1, len(kayitlar)):
+            k1, k2 = kayitlar[i], kayitlar[j]
+            kurum1, kurum2 = _kurum_adi(k1), _kurum_adi(k2)
+            if kurum1 and kurum2 and kurum1 == kurum2:
+                continue
+            ortak = sorted(kelime_haritasi[i] & kelime_haritasi[j])
+            if len(ortak) >= min_ortak:
+                oneriler.append((k1, k2, ortak))
+
+    oneriler.sort(key=lambda item: (-len(item[2]), item[0].isim, item[1].isim))
+    return oneriler
+
+
+def kopru_onerileri_bicimle(oneriler: list[tuple[KisiKaydi, KisiKaydi, list[str]]]) -> str:
+    """Super-Connector Double Opt-In köprüleme adaylarını biçimlendirir."""
+    satirlar = [
+        "=== Super-Connector Köprüleme (Double Opt-In) Adayları ===",
+        f"Önerilen çift sayısı: {len(oneriler)}",
+        "",
+    ]
+    if not oneriler:
+        satirlar.append("Belirtilen ortaklık eşiğinde köprüleme adayı bulunamadı.")
+        return "\n".join(satirlar)
+
+    for k1, k2, ortak in oneriler:
+        satirlar.append(f"- {k1.isim} ({k1.kurum_rol})  <-->  {k2.isim} ({k2.kurum_rol})")
+        satirlar.append(f"  Ortak Kesişimler ({len(ortak)}): {', '.join(ortak)}")
+        satirlar.append("")
+
+    return "\n".join(satirlar).rstrip()
+
+
 def kisi_ekle(dosya_yolu: Path, yeni_kayit: KisiKaydi) -> None:
     """Var olan dosyaya (veya yeni dosyaya) bir kişi ekler."""
     kayitlar = kayitlari_oku(dosya_yolu) if dosya_yolu.exists() else []
@@ -360,6 +511,15 @@ def arguman_ayristirici() -> argparse.ArgumentParser:
     ozet_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
     ozet_p.add_argument("--bugun", type=tarih_cozumle, default=date.today(), help="Referans tarih (YYYY-MM-DD)")
 
+    canlandir_p = alt_komutlar.add_parser("canlandir", help="Uzun süredir temas edilmeyen uyuyan bağları listeler")
+    canlandir_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
+    canlandir_p.add_argument("--bugun", type=tarih_cozumle, default=date.today(), help="Referans tarih (YYYY-MM-DD)")
+    canlandir_p.add_argument("--esik-gun", type=int, default=120, help="Uyuyan bağ eşiği (gün, varsayılan 120)")
+
+    kopru_p = alt_komutlar.add_parser("kopru", help="Double Opt-In ile tanıştırılabilecek ortak odaklı çiftleri önerir")
+    kopru_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
+    kopru_p.add_argument("--min-ortak", type=int, default=1, help="Minimum ortak anahtar kelime sayısı")
+
     ekle_p = alt_komutlar.add_parser("ekle", help="Ağa yeni bir kişi/düğüm ekler")
     ekle_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
     ekle_p.add_argument("--isim", required=True, help="Kişinin adı soyadı")
@@ -407,6 +567,14 @@ def main(argv: list[str] | None = None) -> int:
         elif args.komut == "ozet":
             kayitlar = kayitlari_oku(args.dosya)
             print(ozet_olustur(kayitlar, args.bugun))
+        elif args.komut == "canlandir":
+            kayitlar = kayitlari_oku(args.dosya)
+            uyuyanlar = uyuyan_baglari_bul(kayitlar, args.bugun, esik_gun=args.esik_gun)
+            print(uyuyan_baglar_bicimle(uyuyanlar, args.bugun, args.esik_gun))
+        elif args.komut == "kopru":
+            kayitlar = kayitlari_oku(args.dosya)
+            oneriler = kopru_adaylari_bul(kayitlar, min_ortak=args.min_ortak)
+            print(kopru_onerileri_bicimle(oneriler))
         elif args.komut == "ekle":
             yeni = KisiKaydi(
                 isim=args.isim,

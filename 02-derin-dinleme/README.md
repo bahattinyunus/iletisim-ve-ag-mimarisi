@@ -13,6 +13,7 @@ Bir iletişim ağında en nadir ve en değerli yetenek konuşma hızı değil, *
 | [soru-mimarisi-ve-kaliplar.md](./soru-mimarisi-ve-kaliplar.md) | Yüzeysel sorulardan yüksek sinyalli keşif sorularına geçiş kataloğu | 1-e-1 kahve sohbetleri, mentör görüşmeleri, networking |
 | [ihtiyac-ve-oncelik-haritalama.md](./ihtiyac-ve-oncelik-haritalama.md) | Karşı tarafın önceliklerini, darboğazlarını ve katkı fırsatlarını analiz etme | Görüşme sırası ve sonrası not alma disiplini |
 | [zorlu-sohbet-ve-itiraz-yonetimi.md](./zorlu-sohbet-ve-itiraz-yonetimi.md) | SBI geri bildirim çerçevesi, egosuz teknik tartışma ve sınır koyma | Fikir ayrılığı, eleştiri ve "hayır" deme anlarında |
+| [beden-dili-ve-ses-kalibrasyonu.md](./beden-dili-ve-ses-kalibrasyonu.md) | Sözsüz güven sinyalleri, ses hızı, 2 sn duraksama ve kamera/mikrofon standardı | Yüz yüze ve çevrimiçi 1-e-1 görüşmeler öncesinde |
 
 ---
 

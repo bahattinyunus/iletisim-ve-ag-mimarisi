@@ -15,6 +15,7 @@ Bu modül, ilk teması bir **"sürtünmesiz el sıkışma protokolü"** olarak t
 | [30-saniyelik-tanitim-kurgusu.md](./30-saniyelik-tanitim-kurgusu.md) | Rol bazlı 30 saniyelik net ve merak uyandıran kendini tanıtma çerçevesi | Tanışma öncesi zihinsel hazırlık ve prova |
 | [etkinlik-oncesi-kesif-listesi.md](./etkinlik-oncesi-kesif-listesi.md) | Etkinlik, konuşmacı, jüri ve katılımcı analizi kontrol listesi | Zirve / hackathon / meetup tarihinden 24–48 saat önce |
 | [hackathon-ve-konferans-oyun-kitabi.md](./hackathon-ve-konferans-oyun-kitabi.md) | Hackathon, konferans enerji yönetimi, jüri ve zarif çıkış taktikleri | Etkinlik günü sahada ve yoğun networking ortamlarında |
+| [cevrimici-ve-uzaktan-ag-kurma.md](./cevrimici-ve-uzaktan-ag-kurma.md) | Discord, GitHub, webinarlar ve 15 dk sanal kahve (Virtual Coffee) protokolü | Uzaktan topluluklarda ve dijital ilk temas kurarken |
 
 ---
 
