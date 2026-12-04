@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Personal CRM local data (keep templates, ignore private contact exports)
+04-surdurulebilirlik/kisisel-kisiler.csv
+04-surdurulebilirlik/kisisel-kisiler.json
