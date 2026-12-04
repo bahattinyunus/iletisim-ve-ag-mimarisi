@@ -131,8 +131,24 @@ def kayitlari_yaz(dosya_yolu: Path, kayitlar: list[KisiKaydi]) -> None:
             yazici.writerow(kayit.csv_satiri())
 
 
-def rapor_olustur(kayitlar: list[KisiKaydi], referans_gun: date, yalnizca_aksiyon: bool = False) -> str:
-    """Okunabilir ağ kadans raporu metni üretir."""
+def _zaman_ozeti(kayit: KisiKaydi, durum: str, gun_farki: int) -> str:
+    """Temas durumu için okunabilir zaman bilgisi üretir."""
+    if durum == "ACIL_24S":
+        return f"Tanışma: {kayit.son_temas.isoformat()} ({abs(gun_farki)} gün geçti)"
+    if gun_farki < 0:
+        return f"{abs(gun_farki)} gün gecikti (Son: {kayit.son_temas.isoformat()})"
+    if gun_farki == 0:
+        return "Bugün temas günü!"
+    return f"{gun_farki} gün kaldı (Sonraki: {kayit.sonraki_temas_tarihi().isoformat()})"
+
+
+def rapor_olustur(
+    kayitlar: list[KisiKaydi],
+    referans_gun: date,
+    yalnizca_aksiyon: bool = False,
+    format_tipi: str = "metin",
+) -> str:
+    """Okunabilir ağ kadans raporu metni veya Markdown tablosu üretir."""
     oncelik_sirasi = {"ACIL_24S": 0, "GECIKTI": 1, "YAKLASIYOR": 2, "GUNCELL": 3}
 
     degerlendirilen = [
@@ -144,6 +160,40 @@ def rapor_olustur(kayitlar: list[KisiKaydi], referans_gun: date, yalnizca_aksiyo
     if yalnizca_aksiyon:
         degerlendirilen = [item for item in degerlendirilen if item[1] != "GUNCELL"]
 
+    etiket_metinleri = {
+        "ACIL_24S": "[ACİL: 24s Takip Eksik]",
+        "GECIKTI": "[GECİKTİ]",
+        "YAKLASIYOR": "[YAKLAŞIYOR]",
+        "GUNCELL": "[GÜNCEL]",
+    }
+
+    if format_tipi == "md":
+        satirlar = [
+            f"### İletişim ve Ağ Kadans Raporu ({referans_gun.isoformat()})",
+            "",
+            f"Toplam düğüm: **{len(kayitlar)}** | Listelenen: **{len(degerlendirilen)}**",
+            "",
+        ]
+        if not degerlendirilen:
+            satirlar.append("Harika! Şu an aksiyon bekleyen gecikmiş veya yaklaşan temas bulunmuyor.")
+            return "\n".join(satirlar)
+
+        satirlar.extend(
+            [
+                "| Durum | İsim | Katman | Rol | Zaman | Önerilen Değer Hamlesi |",
+                "| :--- | :--- | :--- | :--- | :--- | :--- |",
+            ]
+        )
+        for kayit, durum, gun_farki in degerlendirilen:
+            zaman_bilgisi = _zaman_ozeti(kayit, durum, gun_farki)
+            deger_hamlesi = (kayit.sonraki_deger_adimi or "-").replace("|", "/")
+            rol_metni = (kayit.kurum_rol or "-").replace("|", "/")
+            satirlar.append(
+                f"| {etiket_metinleri[durum]} | {kayit.isim} | {kayit.katman} ({kayit.kadans_gun}g) | "
+                f"{rol_metni} | {zaman_bilgisi} | {deger_hamlesi} |"
+            )
+        return "\n".join(satirlar)
+
     satirlar = [
         f"=== İletişim ve Ağ Kadans Raporu ({referans_gun.isoformat()}) ===",
         f"Toplam düğüm: {len(kayitlar)} | Listelenen: {len(degerlendirilen)}",
@@ -154,23 +204,9 @@ def rapor_olustur(kayitlar: list[KisiKaydi], referans_gun: date, yalnizca_aksiyo
         satirlar.append("Harika! Şu an aksiyon bekleyen gecikmiş veya yaklaşan temas bulunmuyor.")
         return "\n".join(satirlar)
 
-    etiket_metinleri = {
-        "ACIL_24S": "[ACİL: 24s Takip Eksik]",
-        "GECIKTI": "[GECİKTİ]",
-        "YAKLASIYOR": "[YAKLAŞIYOR]",
-        "GUNCELL": "[GÜNCEL]",
-    }
-
     for kayit, durum, gun_farki in degerlendirilen:
         etiket = etiket_metinleri[durum]
-        if durum == "ACIL_24S":
-            zaman_bilgisi = f"Tanışma: {kayit.son_temas.isoformat()} ({abs(gun_farki)} gün geçti)"
-        elif gun_farki < 0:
-            zaman_bilgisi = f"{abs(gun_farki)} gün gecikti (Son: {kayit.son_temas.isoformat()})"
-        elif gun_farki == 0:
-            zaman_bilgisi = "Bugün temas günü!"
-        else:
-            zaman_bilgisi = f"{gun_farki} gün kaldı (Sonraki: {kayit.sonraki_temas_tarihi().isoformat()})"
+        zaman_bilgisi = _zaman_ozeti(kayit, durum, gun_farki)
 
         satirlar.append(
             f"- {etiket} {kayit.isim} (Katman {kayit.katman} / {kayit.kadans_gun}g) — {kayit.kurum_rol}"
@@ -183,6 +219,87 @@ def rapor_olustur(kayitlar: list[KisiKaydi], referans_gun: date, yalnizca_aksiyo
         satirlar.append("")
 
     return "\n".join(satirlar).rstrip()
+
+
+def kayitlarda_ara(kayitlar: list[KisiKaydi], anahtar: str) -> list[KisiKaydi]:
+    """İsim, rol, bağlam, darboğaz ve sonraki değer adımı içinde büyük/küçük harf duyarsız arama yapar."""
+    aranan = anahtar.strip().casefold()
+    if not aranan:
+        return list(kayitlar)
+
+    eslesenler: list[KisiKaydi] = []
+    for kayit in kayitlar:
+        aranacak_metin = " ".join(
+            [
+                kayit.isim,
+                kayit.kurum_rol,
+                kayit.tanisma_baglami,
+                kayit.ilgi_ve_darbogaz,
+                kayit.sonraki_deger_adimi,
+            ]
+        ).casefold()
+        if aranan in aranacak_metin:
+            eslesenler.append(kayit)
+    return eslesenler
+
+
+def arama_sonucu_bicimle(sonuclar: list[KisiKaydi], anahtar: str) -> str:
+    """Arama sonuçlarını köprüleme (Super-Connector) odaklı metin olarak biçimlendirir."""
+    satirlar = [
+        f"=== Ağ Arama Sonuçları: '{anahtar}' ===",
+        f"Eşleşen düğüm: {len(sonuclar)}",
+        "",
+    ]
+    if not sonuclar:
+        satirlar.append("Eşleşen kişi veya uzmanlık alanı bulunamadı.")
+        return "\n".join(satirlar)
+
+    for kayit in sonuclar:
+        satirlar.append(f"- {kayit.isim} (Katman {kayit.katman}) — {kayit.kurum_rol}")
+        if kayit.tanisma_baglami:
+            satirlar.append(f"  Bağlam: {kayit.tanisma_baglami}")
+        if kayit.ilgi_ve_darbogaz:
+            satirlar.append(f"  İlgi / Darboğaz: {kayit.ilgi_ve_darbogaz}")
+        if kayit.sonraki_deger_adimi:
+            satirlar.append(f"  Sonraki Değer Hamlesi: {kayit.sonraki_deger_adimi}")
+        satirlar.append("")
+
+    return "\n".join(satirlar).rstrip()
+
+
+def ozet_olustur(kayitlar: list[KisiKaydi], referans_gun: date) -> str:
+    """Ağ sağlığı, katman dağılımı ve 24s takip uyum metriklerini özetler."""
+    if not kayitlar:
+        return "Kayıtlı düğüm bulunmuyor."
+
+    katman_sayilari = {"A": 0, "B": 0, "C": 0}
+    durum_sayilari = {"ACIL_24S": 0, "GECIKTI": 0, "YAKLASIYOR": 0, "GUNCELL": 0}
+    takip_24s_tamam = 0
+
+    for kayit in kayitlar:
+        katman_sayilari[kayit.katman] = katman_sayilari.get(kayit.katman, 0) + 1
+        durum, _ = kayit.durum_hesapla(referans_gun)
+        durum_sayilari[durum] += 1
+        if kayit.takip_24s_yapildi:
+            takip_24s_tamam += 1
+
+    toplam = len(kayitlar)
+    uyum_24s_yuzde = (takip_24s_tamam / toplam) * 100
+    saglikli_sayi = durum_sayilari["GUNCELL"] + durum_sayilari["YAKLASIYOR"]
+    ag_saglik_skoru = (saglikli_sayi / toplam) * 100
+
+    satirlar = [
+        f"=== İletişim Ağı Sağlık ve Topoloji Özeti ({referans_gun.isoformat()}) ===",
+        f"Toplam Düğüm: {toplam}",
+        f"Katman Dağılımı: A (30g)={katman_sayilari['A']} | B (60g)={katman_sayilari['B']} | C (90g)={katman_sayilari['C']}",
+        (
+            f"Durum Dağılımı: Güncel={durum_sayilari['GUNCELL']} | Yaklaşıyor={durum_sayilari['YAKLASIYOR']} | "
+            f"Gecikti={durum_sayilari['GECIKTI']} | 24s Eksik={durum_sayilari['ACIL_24S']}"
+        ),
+        f"24 Saat Takip Uyum Oranı: %{uyum_24s_yuzde:.1f} ({takip_24s_tamam}/{toplam})",
+        f"Genel Ağ Sağlık Skoru: %{ag_saglik_skoru:.1f} ({saglikli_sayi}/{toplam} aktif kadans)",
+    ]
+    return "\n".join(satirlar)
 
 
 def kisi_ekle(dosya_yolu: Path, yeni_kayit: KisiKaydi) -> None:
@@ -233,6 +350,15 @@ def arguman_ayristirici() -> argparse.ArgumentParser:
     rapor_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
     rapor_p.add_argument("--bugun", type=tarih_cozumle, default=date.today(), help="Referans tarih (YYYY-MM-DD)")
     rapor_p.add_argument("--aksiyon", action="store_true", help="Yalnızca acil, gecikmiş ve yaklaşan kişileri listele")
+    rapor_p.add_argument("--format", choices=["metin", "md"], default="metin", help="Çıktı biçimi (metin veya md)")
+
+    ara_p = alt_komutlar.add_parser("ara", help="Ağdaki kişi, uzmanlık veya darboğaz notlarında arama yapar")
+    ara_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
+    ara_p.add_argument("--anahtar", required=True, help="Aranacak anahtar kelime (örn. rust, eval, tracing)")
+
+    ozet_p = alt_komutlar.add_parser("ozet", help="Ağ sağlığı ve katman dağılımı özetini gösterir")
+    ozet_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
+    ozet_p.add_argument("--bugun", type=tarih_cozumle, default=date.today(), help="Referans tarih (YYYY-MM-DD)")
 
     ekle_p = alt_komutlar.add_parser("ekle", help="Ağa yeni bir kişi/düğüm ekler")
     ekle_p.add_argument("--dosya", type=Path, default=VARSAYILAN_DOSYA, help="CSV veri dosyası yolu")
@@ -266,7 +392,21 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.komut == "rapor":
             kayitlar = kayitlari_oku(args.dosya)
-            print(rapor_olustur(kayitlar, args.bugun, yalnizca_aksiyon=args.aksiyon))
+            print(
+                rapor_olustur(
+                    kayitlar,
+                    args.bugun,
+                    yalnizca_aksiyon=args.aksiyon,
+                    format_tipi=args.format,
+                )
+            )
+        elif args.komut == "ara":
+            kayitlar = kayitlari_oku(args.dosya)
+            sonuclar = kayitlarda_ara(kayitlar, args.anahtar)
+            print(arama_sonucu_bicimle(sonuclar, args.anahtar))
+        elif args.komut == "ozet":
+            kayitlar = kayitlari_oku(args.dosya)
+            print(ozet_olustur(kayitlar, args.bugun))
         elif args.komut == "ekle":
             yeni = KisiKaydi(
                 isim=args.isim,

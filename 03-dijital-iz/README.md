@@ -12,6 +12,7 @@ Geleneksel ağ kurma yöntemleri sürekli **dışa dönük efor (Outbound)** ger
 | :--- | :--- | :--- |
 | [teknik-icerik-ve-acik-kaynak-rehberi.md](./teknik-icerik-ve-acik-kaynak-rehberi.md) | GitHub, teknik yazı ve "Learn in Public" ile çekim alanı inşa etme | Haftalık üretim ve paylaşım ritmi kurarken |
 | [soguk-mesaj-ve-baglanti-sablonlari.md](./soguk-mesaj-ve-baglanti-sablonlari.md) | Bağlam + değer odaklı soğuk DM / e-posta şablonları | Nitelikli bir kişiye ilk kez dijitalden ulaşırken |
+| [github-ve-linkedin-vitrin-kontrolu.md](./github-ve-linkedin-vitrin-kontrolu.md) | GitHub/LinkedIn 10 saniye vitrin denetimi ve sinyal-gürültü kalibrasyonu | Profil güncellerken ve etkinlik öncesi dijital zemin hazırlarken |
 
 ---
 

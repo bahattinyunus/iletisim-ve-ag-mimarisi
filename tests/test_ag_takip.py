@@ -1,5 +1,7 @@
 """tools/ag_takip.py birim testleri."""
 
+import contextlib
+import io
 import tempfile
 import unittest
 from datetime import date
@@ -7,9 +9,12 @@ from pathlib import Path
 
 from tools.ag_takip import (
     KisiKaydi,
+    kayitlarda_ara,
     kayitlari_oku,
     kayitlari_yaz,
     kisi_ekle,
+    main,
+    ozet_olustur,
     rapor_olustur,
     temas_guncelle,
 )
@@ -100,6 +105,37 @@ class AgTakipTestleri(unittest.TestCase):
         self.assertIn("Ece Demir", rapor)
         self.assertIn("Deniz Kaya", rapor)
         self.assertNotIn("Selin Arslan", rapor)
+
+    def test_kayitlarda_ara(self) -> None:
+        sonuclar = kayitlarda_ara(self.ornek_kayitlar, "EVAL")
+        self.assertEqual([k.isim for k in sonuclar], ["Ece Demir"])
+        self.assertEqual(kayitlarda_ara(self.ornek_kayitlar, "olmayan_etiket"), [])
+
+    def test_ozet_olustur(self) -> None:
+        ozet = ozet_olustur(self.ornek_kayitlar, date(2026, 12, 3))
+        self.assertIn("Toplam Düğüm: 3", ozet)
+        self.assertIn("A (30g)=2 | B (60g)=1 | C (90g)=0", ozet)
+        self.assertIn("24 Saat Takip Uyum Oranı: %66.7 (2/3)", ozet)
+        self.assertIn("Genel Ağ Sağlık Skoru: %33.3 (1/3 aktif kadans)", ozet)
+        self.assertEqual(ozet_olustur([], date(2026, 12, 3)), "Kayıtlı düğüm bulunmuyor.")
+
+    def test_rapor_markdown_formati(self) -> None:
+        md = rapor_olustur(self.ornek_kayitlar, date(2026, 12, 3), format_tipi="md")
+        self.assertIn("| Durum | İsim | Katman | Rol | Zaman | Önerilen Değer Hamlesi |", md)
+        self.assertIn("| [ACİL: 24s Takip Eksik] | Ece Demir | B (60g) |", md)
+
+    def test_cli_ara_ve_ozet(self) -> None:
+        ara_out = io.StringIO()
+        with contextlib.redirect_stdout(ara_out):
+            kod_ara = main(["ara", "--dosya", str(self.csv_yolu), "--anahtar", "eval"])
+        self.assertEqual(kod_ara, 0)
+        self.assertIn("Ece Demir", ara_out.getvalue())
+
+        ozet_out = io.StringIO()
+        with contextlib.redirect_stdout(ozet_out):
+            kod_ozet = main(["ozet", "--dosya", str(self.csv_yolu), "--bugun", "2026-12-03"])
+        self.assertEqual(kod_ozet, 0)
+        self.assertIn("Toplam Düğüm: 3", ozet_out.getvalue())
 
 
 if __name__ == "__main__":

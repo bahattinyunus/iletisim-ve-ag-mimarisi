@@ -38,6 +38,8 @@ $$\text{Güven} = \frac{\text{Yetkinlik (Ethos)} + \text{Tutarlılık (Süreklil
 
 Paydadaki *"Benden ne koparmaya çalışıyor?"* algısı büyüdükçe paydaki tüm nitelikler sıfırlanır. Bu nedenle sistemin tamamı **Önce Değer Üret (Value-First)** ekseninde çalışır.
 
+![Güven Denklemi ve Dijital Çekim Çarkı](./assets/guven-denklemi-ve-dijital-cekim.png)
+
 ---
 
 ## 🧭 Ağ Kurmanın Üç Temel Yasası
@@ -59,10 +61,10 @@ Paydadaki *"Benden ne koparmaya çalışıyor?"* algısı büyüdükçe paydaki 
 
 | Modül | Klasör ve Rehberler | Odak Alanı | Somut Çıktı |
 | :--- | :--- | :--- | :--- |
-| **01. İlk Temas** | [`01-ilk-temas/`](./01-ilk-temas/README.md)<br>• [30 Saniyelik Tanıtım Kurgusu](./01-ilk-temas/30-saniyelik-tanitim-kurgusu.md)<br>• [Etkinlik Öncesi Keşif Listesi](./01-ilk-temas/etkinlik-oncesi-kesif-listesi.md) | Zirve, hackathon ve topluluklarda doğal tanışma dinamikleri | 30 sn Hook + Değer kurgusu & 3 kilit isim için keşif tablosu |
-| **02. Derin Dinleme** | [`02-derin-dinleme/`](./02-derin-dinleme/README.md)<br>• [Soru Mimarisi ve Kalıplar](./02-derin-dinleme/soru-mimarisi-ve-kaliplar.md)<br>• [İhtiyaç ve Öncelik Haritalama](./02-derin-dinleme/ihtiyac-ve-oncelik-haritalama.md) | Aktif dinleme, Sokratik sorular ve empatik darboğaz analizi | Görüşme sonrası 3 dk hafıza kartı & değer sunma matrisi |
-| **03. Dijital Çekim** | [`03-dijital-iz/`](./03-dijital-iz/README.md)<br>• [Teknik İçerik & Açık Kaynak](./03-dijital-iz/teknik-icerik-ve-acik-kaynak-rehberi.md)<br>• [Soğuk Mesaj Şablonları](./03-dijital-iz/soguk-mesaj-ve-baglanti-sablonlari.md) | Açık kaynak, teknik yazı ve üretim kanıtıyla (Inbound) görünürlük | *Learn in Public* ritmi & yüksek yanıtlı bağlamsal DM şablonları |
-| **04. Ağ Yönetimi** | [`04-surdurulebilirlik/`](./04-surdurulebilirlik/README.md)<br>• [24 Saat Takip Protokolü](./04-surdurulebilirlik/24-saat-takip-protokolu.md)<br>• [Kişisel CRM Şablonu](./04-surdurulebilirlik/kisisel-crm-sablonu.md) | İlişki hafızası, katmanlı kadans (A/B/C) ve köprü kurma | Taşınabilir CSV tabanlı Personal CRM & çift onaylı tanıştırma |
+| **01. İlk Temas** | [`01-ilk-temas/`](./01-ilk-temas/README.md)<br>• [30 Saniyelik Tanıtım Kurgusu](./01-ilk-temas/30-saniyelik-tanitim-kurgusu.md)<br>• [Etkinlik Öncesi Keşif Listesi](./01-ilk-temas/etkinlik-oncesi-kesif-listesi.md)<br>• [Hackathon & Konferans Oyun Kitabı](./01-ilk-temas/hackathon-ve-konferans-oyun-kitabi.md) | Zirve, hackathon ve topluluklarda doğal tanışma dinamikleri | 30 sn Hook + Değer kurgusu, keşif tablosu ve saha enerji yönetimi |
+| **02. Derin Dinleme** | [`02-derin-dinleme/`](./02-derin-dinleme/README.md)<br>• [Soru Mimarisi ve Kalıplar](./02-derin-dinleme/soru-mimarisi-ve-kaliplar.md)<br>• [İhtiyaç ve Öncelik Haritalama](./02-derin-dinleme/ihtiyac-ve-oncelik-haritalama.md)<br>• [Zorlu Sohbet ve İtiraz Yönetimi](./02-derin-dinleme/zorlu-sohbet-ve-itiraz-yonetimi.md) | Aktif dinleme, Sokratik sorular, SBI geri bildirimi ve sınır koyma | Görüşme sonrası 3 dk hafıza kartı, değer matrisi ve egosuz iletişim |
+| **03. Dijital Çekim** | [`03-dijital-iz/`](./03-dijital-iz/README.md)<br>• [Teknik İçerik & Açık Kaynak](./03-dijital-iz/teknik-icerik-ve-acik-kaynak-rehberi.md)<br>• [Soğuk Mesaj Şablonları](./03-dijital-iz/soguk-mesaj-ve-baglanti-sablonlari.md)<br>• [GitHub & LinkedIn Vitrin Kontrolü](./03-dijital-iz/github-ve-linkedin-vitrin-kontrolu.md) | Açık kaynak, teknik yazı ve üretim kanıtıyla (Inbound) görünürlük | *Learn in Public* ritmi, 10 sn vitrin denetimi ve bağlamsal DM şablonları |
+| **04. Ağ Yönetimi** | [`04-surdurulebilirlik/`](./04-surdurulebilirlik/README.md)<br>• [24 Saat Takip Protokolü](./04-surdurulebilirlik/24-saat-takip-protokolu.md)<br>• [Kişisel CRM Şablonu](./04-surdurulebilirlik/kisisel-crm-sablonu.md)<br>• [Köprü Kurma Şablonları](./04-surdurulebilirlik/kopru-kurma-sablonlari.md) | İlişki hafızası, katmanlı kadans (A/B/C) ve köprü kurma | Taşınabilir CSV tabanlı Personal CRM & çift onaylı tanıştırma |
 
 ### Uçtan Uca İlişki Yaşam Döngüsü
 
@@ -103,6 +105,8 @@ flowchart LR
 
 İnsan hafızası (Dunbar sınırı gereği) düzenli sistem olmadan stratejik ağları taşıyamaz. Bu depo, sıfır dış bağımlılıklı bir Python CLI aracı içerir: [`tools/ag_takip.py`](./tools/ag_takip.py).
 
+![Katmanlı Ağ Kadans Radarı](./assets/ag-kadans-ve-katman-radari.png)
+
 - **Katman A (30 gün):** Çekirdek ağ, mentörler, yakın iş ortakları
 - **Katman B (60 gün):** Stratejik uzmanlar, aktif sektör bağları
 - **Katman C (90 gün):** Ekosistem ve disiplinler arası zayıf bağlar
@@ -114,8 +118,14 @@ flowchart LR
 # Örnek ağ verisi üzerinden durum raporunu görüntüle
 python tools/ag_takip.py rapor
 
-# Yalnızca acil (24s), gecikmiş veya 7 gün içinde yaklaşan temasları filtrele
-python tools/ag_takip.py rapor --aksiyon
+# Yalnızca acil (24s), gecikmiş veya 7 gün içinde yaklaşan temasları Markdown tablosu olarak al
+python tools/ag_takip.py rapor --aksiyon --format md
+
+# Ağ sağlığı, katman dağılımı ve 24s takip uyum oranını özetle
+python tools/ag_takip.py ozet
+
+# Köprüleme öncesi ağında belirli bir uzmanlık veya anahtar kelime ara
+python tools/ag_takip.py ara --anahtar eval
 
 # Kendi gizli CRM dosyanı oluştur (.gitignore tarafından korunur)
 cp 04-surdurulebilirlik/ornek-ag.csv 04-surdurulebilirlik/kisisel-kisiler.csv
@@ -160,28 +170,35 @@ python -m unittest discover -s tests -v
 ```text
 iletisim-ve-ag-mimarisi/
 ├── README.md
+├── CONTRIBUTING.md
 ├── LICENSE
 ├── .gitignore
 ├── assets/
 │   ├── hero-ag-mimarisi.svg
 │   ├── zayif-baglar-topolojisi.svg
-│   └── dort-modul-mimarisi.svg
+│   ├── dort-modul-mimarisi.svg
+│   ├── guven-denklemi-ve-dijital-cekim.png
+│   └── ag-kadans-ve-katman-radari.png
 ├── 01-ilk-temas/
 │   ├── README.md
 │   ├── 30-saniyelik-tanitim-kurgusu.md
-│   └── etkinlik-oncesi-kesif-listesi.md
+│   ├── etkinlik-oncesi-kesif-listesi.md
+│   └── hackathon-ve-konferans-oyun-kitabi.md
 ├── 02-derin-dinleme/
 │   ├── README.md
 │   ├── soru-mimarisi-ve-kaliplar.md
-│   └── ihtiyac-ve-oncelik-haritalama.md
+│   ├── ihtiyac-ve-oncelik-haritalama.md
+│   └── zorlu-sohbet-ve-itiraz-yonetimi.md
 ├── 03-dijital-iz/
 │   ├── README.md
 │   ├── teknik-icerik-ve-acik-kaynak-rehberi.md
-│   └── soguk-mesaj-ve-baglanti-sablonlari.md
+│   ├── soguk-mesaj-ve-baglanti-sablonlari.md
+│   └── github-ve-linkedin-vitrin-kontrolu.md
 ├── 04-surdurulebilirlik/
 │   ├── README.md
 │   ├── 24-saat-takip-protokolu.md
 │   ├── kisisel-crm-sablonu.md
+│   ├── kopru-kurma-sablonlari.md
 │   └── ornek-ag.csv
 ├── tools/
 │   └── ag_takip.py
@@ -198,6 +215,12 @@ iletisim-ve-ag-mimarisi/
 - *Asla Yalnız Yeme (Never Eat Alone)* — **Keith Ferrazzi**
 - *The Strength of Weak Ties* — **Mark Granovetter** *(American Journal of Sociology, 1973)*
 - *Süper Bağlantı (Superconnector)* — **Scott Gerber & Ryan Paugh**
+
+---
+
+## 🤝 Katkı
+
+Yeni saha oyun kitapları, soru/mesaj şablonları veya Personal CRM CLI iyileştirmeleri için [CONTRIBUTING.md](./CONTRIBUTING.md) rehberini inceleyebilirsin.
 
 ---
 
