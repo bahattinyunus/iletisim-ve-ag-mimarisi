@@ -6,10 +6,14 @@
 
 **İnsan ilişkilerini kartvizit biriktirme refleksinden çıkarıp; güvene dayalı, karşılıklı değer üreten ve zamanla bileşik getiri sağlayan stratejik bir ağ topolojisine dönüştüren açık kaynaklı bilgi, protokol ve Kişisel CRM sistemi.**
 
+[![Canlı Eğitim Sitesi](https://img.shields.io/badge/Canlı%20Akademi-Netlify%20Üzerinde%20Açık-00c7b7?style=for-the-badge&logo=netlify)](https://iletisim-ve-ag-mimarisi.netlify.app)
+
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-amber.svg)](./LICENSE)
 [![Modüller](https://img.shields.io/badge/Modüller-5%20Kapsamlı%20Modül-38bdf8.svg)](#-5-modüllü-gelişim-mimarisi-ve-depo-haritası)
-[![Rehberler](https://img.shields.io/badge/Rehber%20%26%20Vaka-20%2B%20Doküman-a78bfa.svg)](#-tam-depo-yapısı)
+[![Rehberler](https://img.shields.io/badge/Rehber%20%26%20Vaka-24%20Ders-a78bfa.svg)](#-tam-depo-yapısı)
 [![Personal CRM CLI](https://img.shields.io/badge/Personal%20CRM-Python%203.10%2B-34d399.svg)](#-kişisel-crm-ve-super-connector-cli-aracı)
+
+> 🌐 **İnteraktif Eğitim Platformu Yayında:** Tüm 5 modül, 24 ders, Güven Denklemi simülatörü, 30 sn tanıtım stüdyosu, 6 eksenli olgunluk radarı ve tarayıcı içi Kişisel CRM için → **[iletisim-ve-ag-mimarisi.netlify.app](https://iletisim-ve-ag-mimarisi.netlify.app)**
 
 [Vizyon & Karşılaştırma](#-vizyon-ve-temel-felsefe) • [Bilimsel Temeller](#-bilimsel-ve-teorik-temeller) • [5 Modül](#-5-modüllü-gelişim-mimarisi-ve-depo-haritası) • [Operasyonel Protokoller](#-sahada-uygulanabilir-6-operasyonel-protokol) • [Örnek Kalıplar](#-hızlı-referans-düşük-sinyal-vs-yüksek-sinyal-kalıplar) • [90 Gün Planı](#-90-günlük-uygulama-yol-haritası-özeti) • [Kişisel CRM CLI](#-kişisel-crm-ve-super-connector-cli-aracı) • [SSS](#-sıkça-sorulan-sorular-sss)
 
@@ -325,6 +329,14 @@ iletisim-ve-ag-mimarisi/
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── .gitignore
+├── netlify.toml
+├── site/
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   ├── _redirects
+│   ├── data/curriculum.js
+│   └── assets/
 ├── assets/
 │   ├── hero-ag-mimarisi.svg
 │   ├── zayif-baglar-topolojisi.svg
@@ -362,9 +374,11 @@ iletisim-ve-ag-mimarisi/
 │   ├── vaka-analizleri.md
 │   └── iletisim-olgunluk-matrisi.md
 ├── tools/
-│   └── ag_takip.py
+│   ├── ag_takip.py
+│   └── build_site.py
 └── tests/
-    └── test_ag_takip.py
+    ├── test_ag_takip.py
+    └── test_build_site.py
 ```
 
 ---

@@ -14,3 +14,7 @@ Thumbs.db
 # Personal CRM local data (keep templates, ignore private contact exports)
 04-surdurulebilirlik/kisisel-kisiler.csv
 04-surdurulebilirlik/kisisel-kisiler.json
+
+# Netlify local link state
+.netlify/
+.netlify
